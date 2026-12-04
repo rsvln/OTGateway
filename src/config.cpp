@@ -1388,6 +1388,8 @@ JsonVariant toJson(const EmergencySettings& src, JsonVariant dst) {
   auto emergency = dst.to<JsonObject>();
   emergency[S_TARGET] = roundf(convertTemp(src.target, UnitSystem::METRIC, settings.system.unitSystem), 2);
   emergency[S_THRESHOLD_TIME] = src.thresholdTime;
+  emergency[S_WIRED_SENSOR_TIMEOUT] = src.wiredSensorTimeout;
+  emergency[S_WIRELESS_SENSOR_TIMEOUT] = src.wirelessSensorTimeout;
 
   return dst;
 }
@@ -1402,6 +1404,30 @@ SettingResult fromJson(JsonVariantConst src, EmergencySettings& dst) {
       result.accepted = true;
       if (value != dst.thresholdTime) {
         dst.thresholdTime = value;
+        result.changed = true;
+      }
+    }
+  }
+
+  if (src[S_WIRED_SENSOR_TIMEOUT].is<unsigned short>()) {
+    const auto value = src[S_WIRED_SENSOR_TIMEOUT].as<unsigned short>();
+
+    if (value >= 30 && value <= 3600) {
+      result.accepted = true;
+      if (value != dst.wiredSensorTimeout) {
+        dst.wiredSensorTimeout = value;
+        result.changed = true;
+      }
+    }
+  }
+
+  if (src[S_WIRELESS_SENSOR_TIMEOUT].is<unsigned short>()) {
+    const auto value = src[S_WIRELESS_SENSOR_TIMEOUT].as<unsigned short>();
+
+    if (value >= 30 && value <= 3600) {
+      result.accepted = true;
+      if (value != dst.wirelessSensorTimeout) {
+        dst.wirelessSensorTimeout = value;
         result.changed = true;
       }
     }

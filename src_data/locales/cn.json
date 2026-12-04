@@ -402,6 +402,8 @@
           "title": "目标温度"
         },
         "thresholdTime": "状态变化延时 <small>(秒)</small>",
+        "wiredSensorTimeout": "Wired sensor timeout <small>(sec)</small>",
+        "wirelessSensorTimeout": "Wireless, MQTT/API sensor timeout <small>(sec)</small>",
         "note": "<b>重要提示：</b> 若启用OpenTherm选项 <i>«原生供暖控制»</i>，此处设定值为<u>目标室内温度</u>；<br />其他所有情况下，此处设定值为 <u>目标热媒出水温度</u>."
       },
       "equitherm": {

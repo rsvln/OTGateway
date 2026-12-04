@@ -402,6 +402,8 @@
           "title": "Doeltemperatuur"
         },
         "thresholdTime": "Vertraging bij statuswijziging <small>(sec)</small>",
+        "wiredSensorTimeout": "Wired sensor timeout <small>(sec)</small>",
+        "wirelessSensorTimeout": "Wireless, MQTT/API sensor timeout <small>(sec)</small>",
         "note": "<b>Belangrijk:</b> <u>Doel binnentemperatuur</u> als OT-optie <i>«Natuurlijke verwarmingsregeling»</i> is ingeschakeld.<br />In alle andere gevallen, de <u>doel warmtedragertemperatuur</u>."
       },
       "equitherm": {

@@ -124,6 +124,9 @@ struct MqttSettings {
 struct EmergencySettings {
   float target = DEFAULT_HEATING_TARGET_TEMP;
   unsigned short thresholdTime = 120;
+  // seconds without data before a sensor is marked disconnected
+  unsigned short wiredSensorTimeout = 180;
+  unsigned short wirelessSensorTimeout = 600;
 };
 
 struct HeatingSettings {

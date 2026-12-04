@@ -370,6 +370,18 @@
                 </label>
               </div>
 
+              <div class="grid">
+                <label>
+                  <span data-i18n>settings.emergency.wiredSensorTimeout</span>
+                  <input type="number" inputmode="numeric" name="wired_sensor_timeout" min="30" max="3600" step="1" required>
+                </label>
+
+                <label>
+                  <span data-i18n>settings.emergency.wirelessSensorTimeout</span>
+                  <input type="number" inputmode="numeric" name="wireless_sensor_timeout" min="30" max="3600" step="1" required>
+                </label>
+              </div>
+
               <small data-i18n>settings.emergency.note</small>
 
               <button type="submit" data-i18n>button.save</button>
@@ -1314,6 +1326,8 @@
               }, form);
             }
             setInputValue("[name='threshold_time']", data.emergency.threshold_time, {}, form);
+            setInputValue("[name='wired_sensor_timeout']", data.emergency.wired_sensor_timeout, {}, form);
+            setInputValue("[name='wireless_sensor_timeout']", data.emergency.wireless_sensor_timeout, {}, form);
 
           } else if (section === 'equitherm') {
             setCheckboxValue("[name='enabled']", data.equitherm.enabled, form);

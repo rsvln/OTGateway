@@ -25,8 +25,6 @@ static constexpr BaseType_t SENSORS_TASK_CORE = tskNO_AFFINITY;
 
 TaskManager sensorsTaskManager("Sensors");
 
-static const unsigned int wiredDisconnectTimeout = 180000u;
-static const unsigned int wirelessDisconnectTimeout = 600000u;
 static const unsigned short dallasSearchInterval = 60000u;
 static const unsigned short dallasPollingInterval = 10000u;
 static const unsigned short dhtPollingInterval = 15000;
@@ -57,14 +55,23 @@ static bool isEmptyAddress(const uint8_t *addr, const uint8_t length = 8) {
   return result;
 }
 
+// A lost indoor/outdoor sensor keeps the last known value instead of dropping to zero;
+// the emergency logic decides what to do. Zero only when no sensor has this purpose.
+static float getRoomOrOutdoorTemp(Sensors::Purpose purpose, Sensors::AverageType avgType, float lastValue) {
+  const float value = Sensors::getMeanValueByPurpose(purpose, Sensors::ValueType::PRIMARY, avgType, true, NAN);
+  if (!isnan(value)) {
+    return value;
+  }
+
+  return Sensors::existsEnabledSensorsByPurpose(purpose) ? lastValue : 0.0f;
+}
+
 static void updateMasterValues() {
   const float previousIndoorTemp = vars.master.heating.indoorTemp;
-  vars.master.heating.indoorTemp = Sensors::getMeanValueByPurpose(
+  vars.master.heating.indoorTemp = getRoomOrOutdoorTemp(
     Sensors::Purpose::INDOOR_TEMP,
-    Sensors::ValueType::PRIMARY,
     settings.heating.indoorTempAvgType,
-    true,
-    0.0f
+    previousIndoorTemp
   );
 
   if (previousIndoorTemp != vars.master.heating.indoorTemp) {
@@ -72,12 +79,10 @@ static void updateMasterValues() {
     writeRoomTemperatureCh2Task.requestEarlyRun();
   }
 
-  vars.master.heating.outdoorTemp = Sensors::getMeanValueByPurpose(
+  vars.master.heating.outdoorTemp = getRoomOrOutdoorTemp(
     Sensors::Purpose::OUTDOOR_TEMP,
-    Sensors::ValueType::PRIMARY,
     settings.heating.outdoorTempAvgType,
-    true,
-    0.0f
+    vars.master.heating.outdoorTemp
   );
 
   vars.master.heating.currentTemp = Sensors::getMeanValueByPurpose(
@@ -460,7 +465,11 @@ static void scanBleSensors() {
 
 static void updateConnectionStatus() {
   for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxSensorId(); sensorId++) {
-    Sensors::updateConnectionStatusById(sensorId, wiredDisconnectTimeout, wirelessDisconnectTimeout);
+    Sensors::updateConnectionStatusById(
+      sensorId,
+      settings.emergency.wiredSensorTimeout * 1000ul,
+      settings.emergency.wirelessSensorTimeout * 1000ul
+    );
   }
 }
 

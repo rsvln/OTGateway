@@ -677,6 +677,21 @@ public:
     return false;
   }
 
+  static bool existsEnabledSensorsByPurpose(Purpose purpose) {
+    std::lock_guard<std::mutex> lock(mutex);
+    if (settings == nullptr) {
+      return false;
+    }
+
+    for (uint8_t id = 0; id <= getMaxSensorId(); id++) {
+      if (settings[id].purpose == purpose && hasEnabledAndValid(settings[id])) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   static std::string& cleanName(std::string& value, char space = ' ') {
     for (char& symbol : value) {
       if (symbol >= '0' && symbol <= '9') {
